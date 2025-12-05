@@ -1,0 +1,116 @@
+---
+title: Authentication
+description: Learn how to authenticate with Aaron AI APIs and manage access tokens
+---
+
+## Authentication Overview
+
+Aaron AI uses API keys for authentication to ensure secure access to your documentation resources. Whether you're using our REST API, SDKs, or webhooks, you'll need to authenticate your requests properly.
+
+<Callout kind="info">All API requests require authentication using API keys. Keep your keys secure and rotate them regularly.</Callout>
+
+## API Key Management
+
+<Steps>
+  <Step title="Generate an API Key" icon="key">
+    Log in to your Aaron AI dashboard and navigate to the API Keys section. Click "Generate New Key" and choose the appropriate permissions.
+
+    <CodeGroup tabs="curl,Python">
+      ```bash
+      curl -X POST https://api.aaron.ai/v1/keys \
+        -H "Authorization: Bearer YOUR_ADMIN_TOKEN" \
+        -H "Content-Type: application/json" \
+        -d '{"name":"My App Key","permissions":["read","write"]}'
+      ```
+      ```python
+      import requests
+
+      response = requests.post(
+        'https://api.aaron.ai/v1/keys',
+        headers={
+          'Authorization': 'Bearer YOUR_ADMIN_TOKEN',
+          'Content-Type': 'application/json'
+        },
+        json={
+          'name': 'My App Key',
+          'permissions': ['read', 'write']
+        }
+      )
+      ```
+    </CodeGroup>
+  </Step>
+  <Step title="Configure Permissions" icon="settings">
+    Set specific permissions for each key including read access, write access, and admin privileges.
+  </Step>
+  <Step title="Use the Key in Requests" icon="send">
+    Include the API key in the Authorization header for all API requests.
+  </Step>
+</Steps>
+
+## Authentication Methods
+
+<Tabs>
+  <Tab title="Bearer Token" icon="lock">
+    The most common authentication method for API requests.
+
+    <Request tabs="curl,JavaScript" show-lines="true">
+      ```bash
+      curl -X GET https://api.aaron.ai/v1/projects \
+        -H "Authorization: Bearer YOUR_API_KEY"
+      ```
+      ```javascript
+      const response = await fetch('https://api.aaron.ai/v1/projects', {
+        headers: {
+          'Authorization': 'Bearer YOUR_API_KEY'
+        }
+      });
+      ```
+    </Request>
+  </Tab>
+  <Tab title="Query Parameter" icon="search">
+    For cases where you can't set headers, use the api_key query parameter.
+
+    <Request tabs="curl,Python" show-lines="true">
+      ```bash
+      curl "https://api.aaron.ai/v1/projects?api_key=YOUR_API_KEY"
+      ```
+      ```python
+      import requests
+
+      response = requests.get(
+        'https://api.aaron.ai/v1/projects',
+        params={'api_key': 'YOUR_API_KEY'}
+      )
+      ```
+    </Request>
+  </Tab>
+</Tabs>
+
+## Token Security Best Practices
+
+<ExpandableGroup>
+  <Expandable title="Key Rotation" default-open="false">
+    Regularly rotate your API keys to minimize security risks. Generate new keys and update your applications before deactivating old ones.
+  </Expandable>
+  <Expandable title="Environment Variables" default-open="false">
+    Store API keys in environment variables, never hardcode them in your source code. Use tools like dotenv for local development.
+  </Expandable>
+  <Expandable title="Access Control" default-open="false">
+    Create separate keys for different environments and applications. Use the principle of least privilege when setting permissions.
+  </Expandable>
+</ExpandableGroup>
+
+<Callout kind="danger">Never commit API keys to version control systems. Use .gitignore to exclude sensitive files.</Callout>
+
+## Troubleshooting Authentication Issues
+
+Common authentication problems and their solutions:
+
+| Issue | Solution |
+|-------|----------|
+| Invalid API key | Check that your key is correct and hasn't expired |
+| Insufficient permissions | Verify your key has the required permissions for the operation |
+| Rate limit exceeded | Implement exponential backoff and check your usage limits |
+| Key not found | Ensure you're using the correct key ID and environment |
+
+If you continue having issues, contact our support team with your request details and error messages.

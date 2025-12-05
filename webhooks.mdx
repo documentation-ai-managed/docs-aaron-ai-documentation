@@ -1,0 +1,212 @@
+---
+title: Webhooks
+description: Set up and manage webhooks for real-time notifications and integrations with Aaron AI
+---
+
+## Webhooks Overview
+
+Webhooks allow Aaron AI to send real-time notifications to your applications when events occur in your documentation projects. This enables seamless integration with your development workflow and automation tools.
+
+<Callout kind="info">Webhooks deliver event data instantly, eliminating the need for polling and enabling faster response times.</Callout>
+
+## Supported Events
+
+Aaron AI supports various webhook events to keep your integrations up-to-date:
+
+<Tabs>
+  <Tab title="Document Events" icon="file-text">
+    Events related to document creation, updates, and deletions.
+
+    | Event | Description |
+    |-------|-------------|
+    | `document.created` | Triggered when a new document is created |
+    | `document.updated` | Fired when document content is modified |
+    | `document.deleted` | Sent when a document is removed |
+    | `document.published` | Occurs when a document is published |
+  </Tab>
+  <Tab title="Project Events" icon="folder">
+    Events for project-level changes and team management.
+
+    | Event | Description |
+    |-------|-------------|
+    | `project.created` | New project is created |
+    | `project.updated` | Project settings are modified |
+    | `project.deleted` | Project is removed |
+    | `member.added` | Team member is added to project |
+    | `member.removed` | Team member is removed |
+  </Tab>
+  <Tab title="API Events" icon="terminal">
+    Events related to API usage and key management.
+
+    | Event | Description |
+    |-------|-------------|
+    | `api.key.created` | New API key is generated |
+    | `api.key.revoked` | API key is deactivated |
+    | `api.rate.limit` | Rate limit is exceeded |
+  </Tab>
+</Tabs>
+
+## Setting Up Webhooks
+
+<Steps>
+  <Step title="Create a Webhook Endpoint" icon="link">
+    Build an HTTP endpoint in your application that can receive POST requests with JSON payloads.
+
+    <CodeGroup tabs="Node.js,Python,Go">
+      ```javascript
+      const express = require('express');
+      const app = express();
+      
+      app.post('/webhook', express.json(), (req, res) => {
+        console.log('Received webhook:', req.body);
+        // Process the webhook payload
+        res.status(200).send('OK');
+      });
+      
+      app.listen(3000);
+      ```
+      ```python
+      from flask import Flask, request, jsonify
+      
+      app = Flask(__name__)
+      
+      @app.route('/webhook', methods=['POST'])
+      def webhook():
+        data = request.get_json()
+        print('Received webhook:', data)
+        # Process the webhook payload
+        return jsonify({'status': 'ok'}), 200
+      
+      if __name__ == '__main__':
+        app.run(port=3000)
+      ```
+      ```go
+      package main
+      
+      import (
+        "fmt"
+        "net/http"
+        "io/ioutil"
+      )
+      
+      func webhookHandler(w http.ResponseWriter, r *http.Request) {
+        body, _ := ioutil.ReadAll(r.Body)
+        fmt.Println("Received webhook:", string(body))
+        // Process the webhook payload
+        w.WriteHeader(http.StatusOK)
+      }
+      
+      func main() {
+        http.HandleFunc("/webhook", webhookHandler)
+        http.ListenAndServe(":3000", nil)
+      }
+      ```
+    </CodeGroup>
+  </Step>
+  <Step title="Configure Webhook in Aaron AI" icon="settings">
+    In your project settings, add the webhook URL and select the events you want to receive.
+  </Step>
+  <Step title="Secure Your Webhook" icon="lock">
+    Implement signature verification to ensure webhook authenticity.
+  </Step>
+  <Step title="Test the Integration" icon="check">
+    Send test events and verify your endpoint receives and processes them correctly.
+  </Step>
+</Steps>
+
+## Webhook Security
+
+<ExpandableGroup>
+  <Expandable title="Signature Verification" default-open="false">
+    Aaron AI signs webhook payloads using HMAC-SHA256. Verify signatures to ensure requests are authentic.
+
+    <CodeGroup tabs="JavaScript,Python">
+      ```javascript
+      const crypto = require('crypto');
+      
+      function verifySignature(payload, signature, secret) {
+        const expectedSignature = crypto
+          .createHmac('sha256', secret)
+          .update(payload)
+          .digest('hex');
+        return crypto.timingSafeEqual(
+          Buffer.from(signature),
+          Buffer.from(expectedSignature)
+        );
+      }
+      ```
+      ```python
+      import hmac
+      import hashlib
+      
+      def verify_signature(payload, signature, secret):
+        expected = hmac.new(
+          secret.encode(),
+          payload.encode(),
+          hashlib.sha256
+        ).hexdigest()
+        return hmac.compare_digest(signature, expected)
+      ```
+    </CodeGroup>
+  </Expandable>
+  <Expandable title="IP Whitelisting" default-open="false">
+    Restrict webhook access to known Aaron AI IP addresses for additional security.
+  </Expandable>
+  <Expandable title="Rate Limiting" default-open="false">
+    Implement rate limiting on your webhook endpoint to prevent abuse.
+  </Expandable>
+</ExpandableGroup>
+
+## Payload Structure
+
+All webhook payloads follow a consistent JSON structure:
+
+```json
+{
+  "event": "document.updated",
+  "timestamp": "2023-10-15T10:30:00Z",
+  "project": {
+    "id": "proj_123",
+    "name": "My Project"
+  },
+  "data": {
+    "document_id": "doc_456",
+    "title": "Updated Document",
+    "author": "user@example.com",
+    "changes": ["content", "metadata"]
+  },
+  "signature": "sha256=abc123..."
+}
+```
+
+<Callout kind="tip">Use the `event` field to determine how to process each webhook payload.</Callout>
+
+## Error Handling and Retries
+
+Aaron AI implements a retry mechanism for failed webhook deliveries:
+
+- **Initial attempt**: Immediate
+- **First retry**: 30 seconds later
+- **Second retry**: 5 minutes later
+- **Final retry**: 1 hour later
+
+If all retries fail, the webhook is marked as failed and can be manually retried from the dashboard.
+
+<Expandable title="Common Error Scenarios" default-open="false">
+  - **HTTP 4xx errors**: Client errors (malformed request, authentication issues)
+  - **HTTP 5xx errors**: Server errors (temporary outages, bugs)
+  - **Timeout errors**: Endpoint takes too long to respond
+  - **Network errors**: Connectivity issues between Aaron AI and your server
+</Expandable>
+
+## Best Practices
+
+<Callout kind="success">Follow these best practices to ensure reliable webhook integrations.</Callout>
+
+- Always return a 2xx status code quickly to acknowledge receipt
+- Process webhook payloads asynchronously to avoid timeouts
+- Log all webhook events for debugging and audit purposes
+- Implement idempotency to handle duplicate events gracefully
+- Monitor webhook health and alert on failures
+
+For more advanced webhook configurations or troubleshooting help, contact our developer support team.

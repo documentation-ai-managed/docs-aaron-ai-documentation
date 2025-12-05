@@ -1,0 +1,147 @@
+---
+title: Configuration
+description: Configure Aaron AI settings, themes, and integrations for your documentation projects
+---
+
+## Configuration Basics
+
+Configuring Aaron AI properly ensures your documentation looks professional and integrates seamlessly with your development workflow. From branding to integrations, we'll cover all the essential settings.
+
+<Columns cols={2}>
+  <Card title="Project Settings" icon="settings" href="#project-config">
+    Basic project configuration including name, description, and visibility settings.
+  </Card>
+  <Card title="Theme Customization" icon="palette" href="#theming">
+    Customize colors, fonts, and layout to match your brand.
+  </Card>
+</Columns>
+
+## Project Configuration
+
+<Steps>
+  <Step title="Access Project Settings" icon="folder">
+    Navigate to your project dashboard and click on "Settings" in the sidebar.
+  </Step>
+  <Step title="Update Basic Information" icon="edit">
+    Modify project name, description, and choose visibility (public, private, or team-only).
+
+    <CodeGroup tabs="curl,JavaScript">
+      ```bash
+      curl -X PATCH https://api.aaron.ai/v1/projects/PROJECT_ID \
+        -H "Authorization: Bearer YOUR_API_KEY" \
+        -H "Content-Type: application/json" \
+        -d '{"name":"Updated Project Name","description":"New description"}'
+      ```
+      ```javascript
+      const response = await fetch(`https://api.aaron.ai/v1/projects/${projectId}`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: 'Updated Project Name',
+          description: 'New description'
+        })
+      });
+      ```
+    </CodeGroup>
+  </Step>
+  <Step title="Configure Team Access" icon="users">
+    Add team members and set their roles (viewer, editor, admin).
+  </Step>
+  <Step title="Set Up Notifications" icon="bell">
+    Configure email notifications for project updates and mentions.
+  </Step>
+</Steps>
+
+## Theming and Branding
+
+<Tabs>
+  <Tab title="Colors" icon="palette">
+    Customize the color scheme to match your brand identity.
+
+    <Expandable title="Color Configuration Options" default-open="false">
+      - Primary brand color for buttons and links
+      - Secondary colors for accents and highlights
+      - Text colors for headings and body text
+      - Background colors for different sections
+    </Expandable>
+  </Tab>
+  <Tab title="Typography" icon="type">
+    Choose fonts and text styling options.
+
+    <Expandable title="Font Settings" default-open="false">
+      - Heading fonts (serif, sans-serif, monospace)
+      - Body text font and size
+      - Code block fonts and syntax highlighting
+      - Custom font uploads for premium plans
+    </Expandable>
+  </Tab>
+  <Tab title="Layout" icon="layout">
+    Configure page layout and navigation structure.
+
+    <Expandable title="Layout Options" default-open="false">
+      - Sidebar navigation width and position
+      - Header styling and content
+      - Footer configuration
+      - Mobile responsiveness settings
+    </Expandable>
+  </Tab>
+</Tabs>
+
+## Integration Setup
+
+<ExpandableGroup>
+  <Expandable title="GitHub Integration" default-open="false">
+    Connect your GitHub repositories to sync documentation with your code.
+
+    <Steps>
+      <Step title="Authorize Aaron AI" icon="github">Grant repository access in GitHub settings.</Step>
+      <Step title="Select Repositories" icon="folder">Choose which repos to connect for documentation sync.</Step>
+      <Step title="Configure Webhooks" icon="webhook">Set up automatic updates when code changes.</Step>
+    </Steps>
+  </Expandable>
+  <Expandable title="Slack Integration" default-open="false">
+    Get notifications and updates in your Slack workspace.
+
+    <Steps>
+      <Step title="Add Aaron AI App" icon="message-square">Install the Aaron AI app in Slack.</Step>
+      <Step title="Configure Channels" icon="hash">Choose channels for notifications.</Step>
+      <Step title="Set Notification Preferences" icon="bell">Customize what events trigger notifications.</Step>
+    </Steps>
+  </Expandable>
+  <Expandable title="Webhook Configuration" default-open="false">
+    Set up custom webhooks for third-party integrations.
+
+    <Steps>
+      <Step title="Create Webhook Endpoint" icon="link">Define the URL and events to trigger.</Step>
+      <Step title="Configure Payload" icon="code">Set up the data structure for webhook payloads.</Step>
+      <Step title="Test Integration" icon="check">Verify webhook delivery and handling.</Step>
+    </Steps>
+  </Expandable>
+</ExpandableGroup>
+
+<Callout kind="tip">Use our configuration API to automate setup and maintain consistency across multiple projects.</Callout>
+
+## Advanced Configuration
+
+For power users and enterprise teams, Aaron AI offers advanced configuration options:
+
+| Feature | Description | Use Case |
+|---------|-------------|----------|
+| Custom Domains | Use your own domain for documentation | White-label solutions |
+| SSO Integration | Single sign-on with enterprise providers | Large organizations |
+| Audit Logs | Detailed activity tracking | Compliance requirements |
+| API Rate Limits | Custom rate limiting | High-traffic applications |
+
+## Configuration Best Practices
+
+<Callout kind="info">Keep your configuration versioned and documented to ensure consistency across environments.</Callout>
+
+- Use environment-specific configurations for development, staging, and production
+- Document your custom settings and integrations
+- Regularly review and update your security settings
+- Test configuration changes in a staging environment first
+
+If you need help with advanced configuration, reach out to our enterprise support team.
